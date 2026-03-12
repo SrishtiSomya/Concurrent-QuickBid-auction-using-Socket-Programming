@@ -1,0 +1,10 @@
+if (FD_ISSET(0, &fds))  will be readfds
+if (sender == 0)
+    snprintf(to_send, ..., "%s: %s\n", name[sender], message); // prepends name[0] = ""
+else
+    snprintf(to_send, ..., "%s\n", message); 
+this condition should be inverted
+broadcast(client_buffers[i] + 4, sockfds, num_client, i);
+fgets(buffer, LEN - 2, stdin);       // buffer already contains '\n'
+snprintf(to_send, sizeof(to_send), "%s\n", buffer);  // adds another '\n'
+double newline in send
