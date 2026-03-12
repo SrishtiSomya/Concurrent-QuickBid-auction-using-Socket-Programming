@@ -9,6 +9,13 @@
 #include <stdlib.h>
 #include <signal.h>
 
+/*
+ * auction_server.c
+ * Single-threaded auction server using select() for I/O multiplexing.
+ * Simultaneously monitors: listening socket (new connections),
+ * all client sockets (bids/chat), and stdin (auctioneer commands).
+ */
+
 #define LEN 100
 #define MSG_LEN 512
 #define MAX_CLIENTS 10
@@ -57,17 +64,17 @@ void broadcast(char *message, int clients[], int num_clients, int sender, int sk
 {
     for (int i = 1; i < num_clients; i++)
     {
-
         if (!(skip_sender && i == sender))
         {
             // snprintf always adds '\0'
             char to_send[MSG_LEN] = {0};
+            // skip_sender == 2: general chat, prepend "<username>: "
             if (skip_sender == 2)
                 snprintf(to_send, sizeof(to_send) - 1, "%s: %s\n", name[sender], message);
             else
                 snprintf(to_send, sizeof(to_send) - 1, "%s", message);
-            int is_send = send(clients[i], to_send, strlen(to_send), 0);
-            if (is_send <= 0)
+            int bytes_sent = send(clients[i], to_send, strlen(to_send), 0);
+            if (bytes_sent <= 0)
             {
                 perror("server: send error");
             }
@@ -255,8 +262,7 @@ int main(int argc, char *argv[])
                         *pos = '\0';
                         if (!strncmp(client_buffers[i], "/bid", 4))
                         {
-                            //printf("bid -> %s", client_buffers[i]);
-                            fflush(stdout);
+                            // Parse bid amount from "/bid <amount>"
                             char value[LEN] = {0};
                             int j = 0;
                             while(client_buffers[i][j + 5] <= '9' && client_buffers[i][j + 5] >= '0'){

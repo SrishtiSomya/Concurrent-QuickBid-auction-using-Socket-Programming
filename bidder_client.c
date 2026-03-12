@@ -11,6 +11,12 @@
 #define LEN 100
 #define MSG_LEN 512
 
+/*
+ * bidder_client.c
+ * Auction house client using select() to simultaneously handle
+ * user keyboard input and incoming server messages without blocking.
+ */
+
 int main(int argc, char *argv[]){
     if(argc < 3){
         fprintf(stderr, "Usage: %s <IP address> <port>\n", argv[0]);
@@ -51,7 +57,7 @@ int main(int argc, char *argv[]){
     if(!name_registered) {
         char to_send[MSG_LEN] = {0};
         snprintf(to_send, sizeof(to_send), "%s %s\n", "NAME", name);
-        name_registered = 1;;
+        name_registered = 1;
         int len = send(sockfd, to_send, strlen(to_send), 0);
         if(len < 0){
             perror("client: name sent");
